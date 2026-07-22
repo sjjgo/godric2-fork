@@ -14,7 +14,10 @@ return [
     |
     */
 
-    'paths' => ['api/*', 'sanctum/csrf-cookie'],
+    // api/* is deliberately excluded: /api/member/check is a server-to-server
+    // endpoint, never called from a browser, so it should get no CORS headers
+    // at all rather than a wildcard origin.
+    'paths' => ['sanctum/csrf-cookie'],
 
     'allowed_methods' => ['*'],
 

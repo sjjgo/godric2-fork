@@ -33,9 +33,9 @@ class ImportController extends Controller
             return view('import.unsupported');
         }
 
-        if (!$request->hasFile('list') || !$request->file('list')->isValid()) {
-            return back()->with('message', 'File upload invalid');
-        }
+        $request->validate([
+            'list' => ['required', 'file', 'mimes:csv,txt'],
+        ]);
 
         $contents = explode("\n", trim($request->file('list')->getContent()));
 

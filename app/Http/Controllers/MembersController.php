@@ -265,12 +265,26 @@ class MembersController extends Controller
         $csvencoder = function () use ($data) {
             $file = fopen('php://output', 'w');
             foreach ($data as $line) {
-                fputcsv($file, $line);
+                fputcsv($file, array_map([$this, 'sanitizeCsvField'], $line));
             }
             fclose($file);
         };
 
         return response()->stream($csvencoder, 200, $headers);
+    }
+
+    // Prevent CSV/formula injection: if a spreadsheet app (Excel, Google
+    // Sheets, ...) opens this export, a value starting with one of these
+    // characters would otherwise be interpreted as a formula rather than
+    // plain text. This matters here because some exported fields (e.g.
+    // member notes) can be set by lower-privileged roles than the ones
+    // doing the exporting.
+    private function sanitizeCsvField($value)
+    {
+        if (is_string($value) && preg_match('/^[=+\-@\t\r]/', $value)) {
+            return "'" . $value;
+        }
+        return $value;
     }
 
     private function exportEmail($members, $campaigns, $voted = 'unknown')
